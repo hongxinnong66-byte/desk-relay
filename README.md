@@ -2,9 +2,15 @@
 
 使用设备代码和临时密码连接的跨平台远程桌面 MVP。信令服务使用 Node.js、TypeScript 和 `ws`。客户端使用 Electron、electron-vite、React 18、Tailwind CSS 和 Lucide。应用采用浅色蓝灰界面和独立的远程会话窗口。
 
-## 下载与安装
+## 下载与安装 · v0.1.1
 
-在 [GitHub Releases](https://github.com/hongxinnong66-byte/desk-relay/releases/latest) 下载 **Windows x64 安装包**和**信令服务 ZIP**。两台电脑安装客户端，选一台电脑或服务器运行信令。下载、校验、本机启动、局域网、跨网和 TURN 的完整步骤见 [安装与配置指南](docs/INSTALL.md)。
+**v0.1.1** 修复了 Windows 单屏虚拟显示器的采集匹配，并在被控端显示具体的屏幕采集错误。
+
+- [下载 Windows x64 安装包](https://github.com/hongxinnong66-byte/desk-relay/releases/download/v0.1.1/Desk-Relay-Setup-0.1.1-x64.exe)
+- [查看发布说明、信令服务 ZIP 和校验文件](https://github.com/hongxinnong66-byte/desk-relay/releases/tag/v0.1.1)
+- [安装与配置指南](docs/INSTALL.md)
+
+两台电脑分别安装客户端，选一台电脑或服务器运行信令。
 
 ## 架构与协议
 
