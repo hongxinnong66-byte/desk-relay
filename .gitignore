@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+release/
+*.tsbuildinfo
+.env*
+npm-debug.log*
+.dev-second-profile/

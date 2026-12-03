@@ -1,0 +1,34 @@
+appId: io.github.hongxinnong66-byte.deskrelay
+productName: Desk Relay
+
+directories:
+  output: ../release
+
+files:
+  - out/**/*
+  - package.json
+
+asar: true
+asarUnpack:
+  - '**/*.node'
+  - '**/node_modules/koffi/**'
+  - '**/node_modules/@koromix/**'
+  - '**/node_modules/@nut-tree-fork/libnut-*/**'
+
+npmRebuild: false
+publish: null
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: Desk-Relay-Setup-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  shortcutName: Desk Relay

@@ -1,0 +1,38 @@
+{
+  "name": "todesk-lite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "dev:second": "npm run dev:second -w client",
+    "check": "npm run check --workspaces",
+    "build": "npm run build --workspaces",
+    "package:win": "npm run build -w client && npm run package:win -w client && node scripts/package-release.mjs",
+    "start:server": "npm run start -w server",
+    "start:client": "npm run start -w client"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "@types/ws": "^8.18.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "jimp": "2.2.2",
+    "minimatch@>=7 <11.0.8": "11.0.10",
+    "tar": "8.1.0"
+  }
+}
