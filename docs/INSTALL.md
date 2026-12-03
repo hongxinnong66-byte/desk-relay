@@ -8,14 +8,14 @@ Desk Relay 由桌面客户端和信令服务组成。控制端和被控端都安
 
 | 文件 | 用途 |
 | --- | --- |
-| `Desk-Relay-Setup-0.1.0-x64.exe` | Windows x64 客户端安装程序，已包含 Electron 运行时 |
-| `Desk-Relay-Signaling-0.1.0.zip` | 信令服务，使用 Node.js 运行 |
+| `Desk-Relay-Setup-0.1.1-x64.exe` | Windows x64 客户端安装程序，已包含 Electron 运行时 |
+| `Desk-Relay-Signaling-0.1.1.zip` | 信令服务，使用 Node.js 运行 |
 | `SHA256SUMS.txt` | 安装包和信令服务的 SHA-256 校验值 |
 
 1. 在下载目录打开 PowerShell，计算安装包校验值，与 Release 中 `SHA256SUMS.txt` 对应一行比对。
 
    ```powershell
-   Get-FileHash -Algorithm SHA256 .\Desk-Relay-Setup-0.1.0-x64.exe
+   Get-FileHash -Algorithm SHA256 .\Desk-Relay-Setup-0.1.1-x64.exe
    ```
 
 2. 运行安装程序，选择安装目录，完成后从开始菜单打开 **Desk Relay**。当前安装包为未签名版本。使用已安装客户端时，只有运行信令服务的电脑需要 Node.js。
@@ -117,6 +117,7 @@ $env:TURN_CREDENTIAL = 'your-turn-password'
 | 状态栏红色 | 检查设置中的协议、地址和端口，确认对应的 `/healthz` 返回 `ok` |
 | 显示目标离线或密码错误 | 看被控端是否已就绪，重新查看它当前的临时密码 |
 | 能认证，画面连接超时 | 检查两端的网络和屏幕录制权限。跨网直连失败时配置 TURN |
+| 被控端报屏幕采集失败 | 在被控端查看主窗口的具体错误。Windows 远程桌面或虚拟机需要一个可采集的交互桌面和显示器，可在虚拟机控制台或单显示器远程会话中复测 |
 | 画面正常，键鼠无效 | 在顶部悬浮栏开启控制模式，确认被控端具有该系统所需的控制权限 |
 
 移动鼠标至会话窗口顶部中央可展开悬浮栏。默认「高清」，也可切换「流畅」或「超清原画」。需要选择共享的显示器时，在被控端的「高级设置」保存，下次接入该机时生效。

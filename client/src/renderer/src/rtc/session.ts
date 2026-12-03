@@ -3,7 +3,7 @@ import {
   type HostUpdate, type InputCapability, type InputCommand
 } from '../../../../../shared/control'
 import { readJson, type EndReason, type Quality, type Signal } from '../../../../../shared/signaling'
-import type { DesktopApi, SessionInfo } from '../../../shared/desktop'
+import type { CaptureFailure, DesktopApi, SessionInfo } from '../../../shared/desktop'
 import { CaptureQuality } from './quality'
 import { StatsReader, type ConnectionStats } from './stats'
 
@@ -115,10 +115,10 @@ export class RtcSession {
     for (const track of this.localStream?.getTracks() ?? []) track.stop()
   }
 
-  fail(reason: EndReason): void {
+  fail(reason: EndReason, detail?: CaptureFailure): void {
     if (this.ended) return
     this.dispose()
-    this.api.hangUp(this.info.sessionId, reason)
+    this.api.hangUp(this.info.sessionId, reason, detail)
   }
 
   private installPeerEvents(): void {
@@ -247,7 +247,7 @@ export class RtcSession {
     let track: MediaStreamTrack
     try {
       const stream = await navigator.mediaDevices.getDisplayMedia({
-        audio: false, video: { displaySurface: 'monitor', frameRate: { ideal: 60, max: 60 } }
+        audio: false, video: { displaySurface: 'monitor', frameRate: { ideal: 60 } }
       })
       if (this.ended) {
         for (const track of stream.getTracks()) track.stop()
@@ -255,20 +255,33 @@ export class RtcSession {
       }
       this.localStream = stream
       track = stream.getVideoTracks()[0]
-      if (!track) throw new Error('No screen capture track')
+      if (!track || track.readyState !== 'live') {
+        this.fail('capture-failed', 'track-ended')
+        return
+      }
       track.contentHint = 'detail'
-      track.addEventListener('ended', () => this.fail('capture-failed'), { once: true })
+      track.addEventListener('ended', () => this.fail('capture-failed', 'track-ended'), { once: true })
       this.captureQuality = new CaptureQuality(track)
-      await this.captureQuality.constrain(this.quality)
     } catch (error) {
       console.warn('Desktop capture failed', error instanceof Error ? error.message : '')
-      this.fail('capture-failed')
+      const name = error instanceof Error ? error.name : ''
+      const detail: CaptureFailure = name === 'NotAllowedError' ? 'permission'
+        : name === 'NotReadableError' ? 'screen-read'
+          : name === 'InvalidStateError' ? 'inactive-desktop' : 'capture-start'
+      this.fail('capture-failed', detail)
       return
     }
+    await this.captureQuality.constrain(this.quality).catch(() => {
+      console.warn('Capture backend declined the requested track constraints')
+    })
     if (this.ended || !this.localStream) return
     this.sender = this.peer.addTrack(track, this.localStream)
     await this.postDescription(await this.peer.createAnswer())
-    if (!this.ended) await this.captureQuality.tune(this.sender, this.quality)
+    if (!this.ended) {
+      await this.captureQuality.tune(this.sender, this.quality).catch(() => {
+        console.warn('Video sender could not apply the startup quality preset')
+      })
+    }
   }
 
   private async changeQuality(quality: Quality): Promise<void> {

@@ -20,7 +20,7 @@ const desktop: DesktopApi = {
   attach: (sessionId) => ipcRenderer.invoke(ipc.attach, sessionId),
   sendSignal: (sessionId, signal) => ipcRenderer.send(ipc.sendSignal, sessionId, signal),
   onSignal: (listener) => listen(ipc.receiveSignal, listener),
-  hangUp: (sessionId, reason = 'user') => ipcRenderer.send(ipc.hangUp, sessionId, reason),
+  hangUp: (sessionId, reason = 'user', captureFailure) => ipcRenderer.send(ipc.hangUp, sessionId, reason, captureFailure),
   connected: (sessionId) => ipcRenderer.send(ipc.connected, sessionId),
   capability: (sessionId) => ipcRenderer.invoke(ipc.capability, sessionId),
   input: (sessionId, command) => ipcRenderer.send(ipc.input, sessionId, command),

@@ -1,7 +1,7 @@
 {
   "name": "@todesk-lite/client",
   "productName": "Desk Relay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Desktop sharing and remote input over WebRTC",
   "author": "hongxinnong66-byte",
   "private": true,

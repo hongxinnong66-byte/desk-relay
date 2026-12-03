@@ -35,6 +35,8 @@ export type DashboardState = {
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
 export type SignalEvent = { sessionId: string; signal: Signal }
+export type CaptureFailure = 'no-source' | 'unmatched-display' | 'source-enumeration' |
+  'permission' | 'screen-read' | 'inactive-desktop' | 'track-ended' | 'capture-start'
 
 export const ipc = {
   dashboard: 'desk:dashboard',
@@ -71,7 +73,7 @@ export interface DesktopApi {
   attach(sessionId: string): Promise<ActionResult>
   sendSignal(sessionId: string, signal: Signal): void
   onSignal(listener: (event: SignalEvent) => void): () => void
-  hangUp(sessionId: string, reason?: EndReason): void
+  hangUp(sessionId: string, reason?: EndReason, captureFailure?: CaptureFailure): void
   connected(sessionId: string): void
   capability(sessionId: string): Promise<InputCapability>
   input(sessionId: string, command: InputCommand): void

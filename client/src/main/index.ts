@@ -7,7 +7,7 @@ import {
   codeSchema, endReasonSchema, passwordSchema, signalSchema,
   type ConnectError, type EndReason, type ServerMessage, type SessionMessage, type Signal
 } from '../../../shared/signaling'
-import { ipc, type ActionResult, type DashboardState, type SessionInfo } from '../shared/desktop'
+import { ipc, type ActionResult, type CaptureFailure, type DashboardState, type SessionInfo } from '../shared/desktop'
 import { displayOptions, installCaptureHandler, selectDisplay, type CaptureTarget } from './capture'
 import { InputExecutor } from './input'
 import { parseServerUrl, ProfileStore, randomPassword, readIceServers, settingsSchema } from './settings'
@@ -44,6 +44,17 @@ const sessionMessages: Record<EndReason, string | null> = {
   'capture-failed': '无法采集所选桌面。请检查被控端的显示器和屏幕录制权限。',
   'display-removed': '被控端选定的显示器已断开。',
   timeout: '远程会话连接超时，请重试。'
+}
+
+const captureMessages: Record<CaptureFailure, string> = {
+  'no-source': '系统未提供可共享的屏幕。请确认虚拟机或远程桌面的交互会话仍有可用显示器。',
+  'unmatched-display': '系统无法匹配所选显示器。远程桌面或虚拟机可先使用单显示器模式，再重新选择显示器。',
+  'source-enumeration': '系统无法枚举屏幕。请在被控电脑的桌面或虚拟机控制台中打开 Desk Relay。',
+  permission: '屏幕录制请求被拒绝。请在被控电脑上检查系统录屏授权和共享选择。',
+  'screen-read': '系统无法读取屏幕画面。请检查交互桌面和虚拟显示器是否仍可用。',
+  'inactive-desktop': '屏幕采集请求需要活动桌面。请在被控电脑上解锁并打开 Desk Relay。',
+  'track-ended': '系统已停止屏幕采集。请检查远程桌面会话或虚拟显示器是否断开。',
+  'capture-start': '采集启动失败。请查看本机的屏幕采集状态和被控显示器。'
 }
 
 const success: ActionResult = { ok: true }
@@ -311,7 +322,7 @@ class DesktopApplication {
     )
   }
 
-  private finish(reason: EndReason, notify: boolean): void {
+  private finish(reason: EndReason, notify: boolean, detail?: CaptureFailure): void {
     const active = this.active
     if (!active) return
     this.active = null
@@ -320,7 +331,9 @@ class DesktopApplication {
     if (notify) this.signaling.send({ type: 'end', sessionId: active.info.sessionId, reason })
     if (active.status && !active.status.isDestroyed()) active.status.close()
     if (active.info.role === 'controller' && !active.rtc.isDestroyed()) active.rtc.close()
-    this.notice = sessionMessages[reason]
+    const captureFailure = active.capture && reason === 'capture-failed'
+      ? active.capture.failure ?? detail : undefined
+    this.notice = captureFailure ? captureMessages[captureFailure] : sessionMessages[reason]
     this.publish()
   }
 
@@ -449,12 +462,14 @@ class DesktopApplication {
       const result = inputSchema.safeParse(value)
       if (result.success) this.input.accept(active.info.sessionId, result.data)
     })
-    ipcMain.on(ipc.hangUp, (event, id: unknown, value: unknown) => {
+    ipcMain.on(ipc.hangUp, (event, id: unknown, value: unknown, detail: unknown) => {
       const active = this.active
       if (!active || active.info.sessionId !== id ||
           (!this.isFrom(event, active.rtc) && !this.isFrom(event, active.status))) return
       const reason = endReasonSchema.safeParse(value)
-      this.finish(reason.success ? reason.data : 'user', true)
+      const failure = typeof detail === 'string' && Object.hasOwn(captureMessages, detail)
+        ? detail as CaptureFailure : undefined
+      this.finish(reason.success ? reason.data : 'user', true, failure)
     })
     ipcMain.on(ipc.fullscreen, (event, value: unknown) => {
       const active = this.active
